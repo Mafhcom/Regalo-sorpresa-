@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Una Sorpresa Especial Para Ti</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Great+Vibes&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #1a0b12;
+            --bg-mid: #321222;
+            --gold-light: #f9e29c;
+            --gold-main: #d4af37;
+            --gold-dark: #996515;
+            --ribbon-main: #b81d43;
+            --ribbon-dark: #7a0e29;
+            --ribbon-light: #e03c64;
+            --box-ivory: #fdf8f2;
+            --box-cream: #efe3d3;
+            --box-shadow: #d8c6b0;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            background: radial-gradient(circle at 50% 35%, #3d1629 0%, #220b16 55%, #11040a 100%);
+            font-family: 'Montserrat', sans-serif;
+            color: #fdf8f2;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        .font-script {
+            font-family: 'Great Vibes', cursive;
+        }
+
+        /* Partículas bokeh de fondo */
+        #particles-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Pantalla de inicio para desbloquear audio en móviles */
+        #start-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: radial-gradient(circle at 50% 45%, rgba(45, 16, 30, 0.94) 0%, rgba(15, 4, 9, 0.98) 100%);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            text-align: center;
+            transition: opacity 1.2s ease, visibility 1.2s ease;
+        }
+
+        #start-overlay.hidden-overlay {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .pulse-ring {
+            position: relative;
+        }
+        .pulse-ring::before {
+            content: '';
+            position: absolute;
+            inset: -8px;
+            border-radius: 9999px;
+            border: 1px solid rgba(249, 226, 156, 0.5);
+            animation: ringPulse 2.6s infinite cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        @keyframes ringPulse {
+            0% { transform: scale(0.95); opacity: 0.9; }
+            70% { transform: scale(1.18); opacity: 0; }
+            100% { transform: scale(1.18); opacity: 0; }
+        }
+
+        /* Escenario principal */
+        #stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            perspective: 1100px;
+        }
+
+        /* Contenedor de aparición suave y flotación */
+        #gift-entrance {
+            opacity: 0;
+            transform: translateY(45px) scale(0.76);
+            filter: blur(14px);
+            transition: opacity 3.2s cubic-bezier(0.22, 1, 0.36, 1),
+                        transform 3.4s cubic-bezier(0.22, 1, 0.36, 1),
+                        filter 3s ease-out;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            max-width: 420px;
+            padding: 0 1rem;
+        }
+
+        #gift-entrance.appeared {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0px);
+        }
+
+        /* Flotación continua elegante */
+        #gift-floater {
+            position: relative;
+            width: 290px;
+            height: 360px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+            cursor: pointer;
+            transform-style: preserve-3d;
+            animation: gentleFloat 4.8s ease-in-out infinite;
+            animation-play-state: paused;
+        }
+
+        #gift-floater.floating {
+            animation-play-state: running;
+        }
+
+        #gift-floater.opened-state {
+            animation: settledFloat 6s ease-in-out infinite;
+            cursor: default;
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% {
+                transform: translateY(0px) rotate(-0.8deg);
+            }
+            50% {
+                transform: translateY(-18px) rotate(1.1deg);
+            }
+        }
+
+        @keyframes settledFloat {
+            0%, 100% {
+                transform: translateY(18px) rotate(0deg);
+            }
+            50% {
+                transform: translateY(10px) rotate(0.4deg);
+            }
+        }
+
+        /* Sombra orgánica debajo del regalo */
+        #gift-shadow {
+            width: 190px;
+            height: 24px;
+            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0) 72%);
+            border-radius: 50%;
+            margin-top: 18px;
+            opacity: 0;
+            transition: opacity 2.5s ease;
+            animation: shadowBreathe 4.8s ease-in-out infinite;
+        }
+
+        #gift-shadow.visible {
+            opacity: 0.85;
+        }
+
+        @keyframes shadowBreathe {
+            0%, 100% { transform: scale(1); opacity: 0.85; }
+            50% { transform: scale(0.78); opacity: 0.45; }
+        }
+
+        /* Resplandor interior mágico */
+        #inner-glow {
+            position: absolute;
+            bottom: 130px;
+            left: 50%;
+            transform: translateX(-50%) scale(0.2);
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 244, 196, 0.95) 0%, rgba(212, 175, 55, 0.45) 45%, rgba(212, 175, 55, 0) 75%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 4;
+            transition: opacity 2s ease, transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #inner-glow.active {
+            opacity: 1;
+            transform: translateX(-50%) scale(1.25);
+        }
+
+        /* Ramo de flores que emerge del interior */
+        #bouquet-container {
+            position: absolute;
+            bottom: 118px;
+            left: 44%;
+            transform: translateX(-50%) translateY(65px) scale(0.32);
+            width: 245px;
+            height: 230px;
+            z-index: 5;
+            opacity: 0;
+            pointer-events: none;
+            transform-origin: bottom center;
+            transition: transform 2.6s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 1.6s ease;
+        }
+
+        #bouquet-container.emerged {
+            opacity: 1;
+            transform: translateX(-50%) translateY(-14px) scale(1);
+        }
+
+        /* Carta interactiva a un lado del ramo */
+        #side-letter-wrapper {
+            position: absolute;
+            bottom: 142px;
+            right: -6px;
+            z-index: 16;
+            opacity: 0;
+            transform: translateY(45px) rotate(16deg) scale(0.5);
+            pointer-events: none;
+            transition: transform 2.2s cubic-bezier(0.22, 1, 0.36, 1),
+                        opacity 1.5s ease;
+        }
+
+        #side-letter-wrapper.emerged {
+            opacity: 1;
+            transform: translateY(0px) rotate(7deg) scale(1);
+            pointer-events: auto;
+        }
+
+        .envelope-card {
+            width: 118px;
+            background: linear-gradient(145deg, #fffdf9 0%, #f5e6cf 100%);
+            border: 1.5px solid #d4af37;
+            border-radius: 10px;
+            padding: 10px 8px 9px;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55), 0 0 18px rgba(249, 226, 156, 0.45);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            animation: cardAttention 3.2s ease-in-out infinite;
+        }
+
+        @keyframes cardAttention {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(-1.5deg); }
+        }
+
+        /* Base de la caja de regalo */
+        #gift-box-base {
+            position: relative;
+            width: 210px;
+            height: 152px;
+            z-index: 10;
+            border-radius: 6px 6px 14px 14px;
+            background: linear-gradient(135deg, var(--box-ivory) 0%, var(--box-cream) 65%, var(--box-shadow) 100%);
+            box-shadow: 0 22px 40px rgba(0, 0, 0, 0.55),
+                        inset 0 2px 6px rgba(255, 255, 255, 0.9),
+                        inset 0 -8px 18px rgba(153, 101, 21, 0.16);
+            border: 1px solid rgba(212, 175, 55, 0.45);
+            overflow: hidden;
+        }
+
+        /* Interior oscuro de la caja visible al abrir */
+        #gift-box-interior {
+            position: absolute;
+            bottom: 138px;
+            width: 204px;
+            height: 36px;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at center, #3b1726 0%, #1d0912 100%);
+            border: 2px solid #d4af37;
+            z-index: 3;
+            opacity: 0;
+            transition: opacity 1.4s ease;
+        }
+
+        #gift-box-interior.visible {
+            opacity: 1;
+        }
+
+        /* Listón vertical en la base */
+        .ribbon-vertical-base {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 34px;
+            background: linear-gradient(90deg, var(--ribbon-dark) 0%, var(--ribbon-main) 28%, var(--ribbon-light) 50%, var(--ribbon-main) 72%, var(--ribbon-dark) 100%);
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.25);
+            border-left: 1px solid rgba(249, 226, 156, 0.55);
+            border-right: 1px solid rgba(249, 226, 156, 0.55);
+            transition: transform 2.1s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.8s ease;
+            transform-origin: bottom center;
+        }
+
+        .ribbon-vertical-base.untied {
+            transform: translateX(-50%) scaleY(0.18) translateY(35px);
+            opacity: 0.25;
+        }
+
+        /* Listón horizontal decorativo */
+        .ribbon-horizontal-base {
+            position: absolute;
+            left: 0;
+            right: 0;
+            top: 52%;
+            transform: translateY(-50%);
+            height: 26px;
+            background: linear-gradient(180deg, var(--ribbon-dark) 0%, var(--ribbon-main) 30%, var(--ribbon-light) 50%, var(--ribbon-main) 70%, var(--ribbon-dark) 100%);
+            border-top: 1px solid rgba(249, 226, 156, 0.5);
+            border-bottom: 1px solid rgba(249, 226, 156, 0.5);
+            transition: transform 2.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.8s ease;
+        }
+
+        .ribbon-horizontal-base.untied {
+            transform: translateY(65px) scaleX(1.18);
+            opacity: 0;
+        }
+
+        /* Tapa del regalo */
+        #gift-lid-group {
+            position: absolute;
+            bottom: 144px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 228px;
+            height: 44px;
+            z-index: 14;
+            transform-origin: left bottom;
+            transition: transform 2.6s cubic-bezier(0.25, 0.85, 0.35, 1),
+                        opacity 2.2s ease;
+        }
+
+        #gift-lid-group.lid-opening {
+            transform: translateX(-62%) translateY(-48px) rotate(-32deg);
+        }
+
+        #gift-lid-group.lid-opened-away {
+            transform: translateX(-85%) translateY(38px) rotate(-68deg) scale(0.92);
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        .gift-lid {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px 10px 6px 6px;
+            background: linear-gradient(135deg, #ffffff 0%, var(--box-ivory) 55%, var(--box-cream) 100%);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.4),
+                        inset 0 2px 4px rgba(255, 255, 255, 1);
+            border: 1px solid rgba(212, 175, 55, 0.65);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .ribbon-lid-center {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 36px;
+            background: linear-gradient(90deg, var(--ribbon-dark) 0%, var(--ribbon-main) 30%, var(--ribbon-light) 50%, var(--ribbon-main) 70%, var(--ribbon-dark) 100%);
+            border-left: 1px solid rgba(249, 226, 156, 0.6);
+            border-right: 1px solid rgba(249, 226, 156, 0.6);
+            transition: opacity 1.5s ease;
+        }
+
+        .ribbon-lid-center.untied {
+            opacity: 0;
+        }
+
+        /* Moño / Lazo superior SVG */
+        #gift-bow {
+            position: absolute;
+            bottom: 36px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 82px;
+            z-index: 15;
+            pointer-events: none;
+            transition: transform 2.2s cubic-bezier(0.34, 1.3, 0.64, 1), opacity 1.8s ease;
+        }
+
+        #bow-left-loop, #bow-right-loop, #bow-tail-left, #bow-tail-right, #bow-knot {
+            transition: transform 2.1s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 1.8s ease;
+            transform-origin: center center;
+        }
+
+        #gift-bow.untying #bow-left-loop {
+            transform: translate(-28px, 18px) rotate(-38deg) scaleX(1.25) scaleY(0.65);
+            opacity: 0.2;
+        }
+
+        #gift-bow.untying #bow-right-loop {
+            transform: translate(28px, 18px) rotate(38deg) scaleX(1.25) scaleY(0.65);
+            opacity: 0.2;
+        }
+
+        #gift-bow.untying #bow-tail-left {
+            transform: translate(-34px, 42px) rotate(-25deg);
+            opacity: 0;
+        }
+
+        #gift-bow.untying #bow-tail-right {
+            transform: translate(34px, 42px) rotate(25deg);
+            opacity: 0;
+        }
+
+        #gift-bow.untying #bow-knot {
+            transform: translateY(14px) scale(0.5);
+            opacity: 0;
+        }
+
+        /* Mensaje guía inferior */
+        #hint-banner {
+            margin-top: 22px;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 1.2s ease, transform 1.2s ease;
+        }
+
+        #hint-banner.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Modal de la carta abierta */
+        #letter-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(12, 3, 8, 0.84);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.25rem;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        #letter-modal.open {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .parchment-sheet {
+            width: 100%;
+            max-width: 410px;
+            max-height: 86dvh;
+            overflow-y: auto;
+            background: linear-gradient(165deg, #fffdf9 0%, #fbf2e4 55%, #f4e2c8 100%);
+            color: #3a1824;
+            border-radius: 18px;
+            border: 2px solid #d4af37;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75), 0 0 35px rgba(249, 226, 156, 0.3);
+            padding: 1.75rem 1.5rem 1.6rem;
+            position: relative;
+            transform: translateY(35px) scale(0.92);
+            transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #letter-modal.open .parchment-sheet {
+            transform: translateY(0) scale(1);
+        }
+
+        .parchment-border-inner {
+            border: 1px solid rgba(180, 134, 42, 0.45);
+            border-radius: 12px;
+            padding: 1.35rem 1.15rem;
+            position: relative;
+        }
+
+        /* Botón de audio superior */
+        #audio-toggle {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            z-index: 45;
+            width: 44px;
+            height: 44px;
+            border-radius: 9999px;
+            background: rgba(34, 11, 22, 0.65);
+            border: 1px solid rgba(249, 226, 156, 0.45);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #f9e29c;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+            transition: transform 0.2s ease, background 0.3s ease;
+        }
+
+        #audio-toggle:active {
+            transform: scale(0.92);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas para destellos dorados y pétalos flotantes -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Control de sonido discreto -->
+    <button id="audio-toggle" aria-label="Silenciar o activar música" title="Música">
+        <svg id="icon-sound-on" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="icon-sound-off" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        </svg>
+    </button>
+
+    <!-- Pantalla inicial elegante para activar experiencia y audio en móviles -->
+    <div id="start-overlay">
+        <div class="mb-5 text-[#f9e29c] opacity-90">
+            <svg class="w-12 h-12 mx-auto" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.5M12 18.5V21M4.93 4.93l1.77 1.77M17.3 17.3l1.77 1.77M3 12h2.5M18.5 12H21M4.93 19.07l1.77-1.77M17.3 6.7l1.77-1.77"/>
+                <circle cx="12" cy="12" r="3.5" fill="rgba(249,226,156,0.2)"/>
+            </svg>
+        </div>
+        <p class="uppercase tracking-[0.25em] text-xs text-[#f9e29c]/80 mb-2">Un detalle especial</p>
+        <h1 class="font-serif-elegant text-3xl sm:text-4xl font-semibold text-white mb-4 leading-snug">
+            Hay algo mágico esperándote hoy
+        </h1>
+        <p class="text-sm text-rose-100/80 max-w-xs mb-8 font-light leading-relaxed">
+            Sube un poco el volumen y toca el botón para descubrir tu sorpresa.
+        </p>
+        <button id="btn-start" class="pulse-ring px-8 py-4 rounded-full bg-gradient-to-r from-[#d4af37] via-[#f3d479] to-[#c99e28] text-[#260b16] font-semibold text-sm tracking-wider uppercase shadow-[0_10px_30px_rgba(212,175,55,0.45)] active:scale-95 transition-transform">
+            Comenzar Sorpresa
+        </button>
+    </div>
+
+    <!-- Escenario Central -->
+    <main id="stage">
+        <div id="gift-entrance">
+            <!-- Título sutil superior -->
+            <div id="top-caption" class="text-center mb-4 opacity-0 transition-opacity duration-1000">
+                <span class="font-script text-3xl text-[#f9e29c] drop-shadow">Para alguien inolvidable</span>
+            </div>
+
+            <!-- Contenedor del regalo flotante -->
+            <div id="gift-floater" role="button" tabindex="0" aria-label="Toca el regalo para abrirlo">
+                
+                <!-- Resplandor interior -->
+                <div id="inner-glow"></div>
+
+                <!-- Interior de la caja -->
+                <div id="gift-box-interior"></div>
+
+                <!-- Gran Ramo de Flores SVG -->
+                <div id="bouquet-container">
+                    <svg viewBox="0 0 260 245" class="w-full h-full drop-shadow-[0_12px_18px_rgba(0,0,0,0.45)]">
+                        <defs>
+                            <radialGradient id="roseCrimson" cx="35%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#ff7597"/>
+                                <stop offset="45%" stop-color="#d91e48"/>
+                                <stop offset="100%" stop-color="#780822"/>
+                            </radialGradient>
+                            <radialGradient id="roseBlush" cx="35%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#fff0f3"/>
+                                <stop offset="50%" stop-color="#ffccd5"/>
+                                <stop offset="100%" stop-color="#e07a94"/>
+                            </radialGradient>
+                            <radialGradient id="peonyGold" cx="35%" cy="30%" r="70%">
+                                <stop offset="0%" stop-color="#fff9e6"/>
+                                <stop offset="55%" stop-color="#f7d488"/>
+                                <stop offset="100%" stop-color="#c98d26"/>
+                            </radialGradient>
+                            <linearGradient id="leafGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#528a65"/>
+                                <stop offset="100%" stop-color="#224731"/>
+                            </linearGradient>
+                            <linearGradient id="wrapPaper" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fdf6ec"/>
+                                <stop offset="100%" stop-color="#e3ceb2"/>
+                            </linearGradient>
+                        </defs>
+
+                        <!-- Papel decorativo envolvente del ramo -->
+                        <path d="M52 128 L130 238 L208 128 Q130 148 52 128 Z" fill="url(#wrapPaper)" stroke="#d4af37" stroke-width="1.5"/>
+                        <path d="M68 122 L130 236 L192 122 Q130 105 68 122 Z" fill="#f7ead7" opacity="0.85"/>
+
+                        <!-- Hojas verdes exuberantes -->
+                        <g fill="url(#leafGrad)">
+                            <path d="M72 135 C35 115, 28 85, 58 78 C75 95, 82 115, 72 135 Z"/>
+                            <path d="M188 135 C225 115, 232 85, 202 78 C185 95, 178 115, 188 135 Z"/>
+                            <path d="M92 102 C62 65, 72 35, 98 48 C108 68, 104 88, 92 102 Z"/>
+                            <path d="M168 102 C198 65, 188 35, 162 48 C152 68, 156 88, 168 102 Z"/>
+                            <path d="M130 92 C115 48, 130 22, 145 48 C145 68, 138 82, 130 92 Z"/>
+                            <path d="M56 125 C28 125, 20 105, 45 98 Z"/>
+                            <path d="M204 125 C232 125, 240 105, 215 98 Z"/>
+                        </g>
+
+                        <!-- Ramitas de flores blancas pequeñas (gypsophila / baby's breath) -->
+                        <g stroke="#8fb899" stroke-width="1.4" fill="none">
+                            <path d="M88 115 Q68 82 54 68"/>
+                            <path d="M172 115 Q192 82 206 68"/>
+                            <path d="M115 95 Q106 58 102 42"/>
+                            <path d="M145 95 Q154 58 158 42"/>
+                        </g>
+                        <g fill="#fffdf7">
+                            <circle cx="54" cy="68" r="4.5"/><circle cx="63" cy="62" r="3.5"/><circle cx="48" cy="77" r="3.5"/>
+                            <circle cx="206" cy="68" r="4.5"/><circle cx="197" cy="62" r="3.5"/><circle cx="212" cy="77" r="3.5"/>
+                            <circle cx="102" cy="42" r="4"/><circle cx="111" cy="36" r="3"/><circle cx="94" cy="48" r="3"/>
+                            <circle cx="158" cy="42" r="4"/><circle cx="149" cy="36" r="3"/><circle cx="166" cy="48" r="3"/>
+                        </g>
+
+                        <!-- Rosa Central Principal (Carmesí) -->
+                        <g transform="translate(130, 96)">
+                            <circle r="31" fill="url(#roseCrimson)"/>
+                            <path d="M-22 -8 C-26 -24, 26 -24, 22 -8 C28 10, 12 25, 0 24 C-14 25, -28 10, -22 -8 Z" fill="none" stroke="#ff9eb5" stroke-width="1.6" opacity="0.7"/>
+                            <path d="M-14 -4 C-16 -16, 16 -16, 14 -4 C16 8, 6 15, 0 15 C-8 15, -16 8, -14 -4 Z" fill="none" stroke="#ffd1dc" stroke-width="1.5" opacity="0.8"/>
+                            <path d="M-6 -2 C-6 -8, 6 -8, 6 -2 C6 4, -6 4, -6 -2 Z" fill="#6b051d"/>
+                        </g>
+
+                        <!-- Rosa Izquierda (Blush / Rosa Pastel) -->
+                        <g transform="translate(86, 108)">
+                            <circle r="26" fill="url(#roseBlush)"/>
+                            <path d="M-18 -6 C-20 -19, 20 -19, 18 -6 C21 8, 8 19, 0 19 C-10 19, -21 8, -18 -6 Z" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.85"/>
+                            <path d="M-9 -2 C-10 -10, 10 -10, 9 -2 C10 6, -10 6, -9 -2 Z" fill="none" stroke="#c95b76" stroke-width="1.4"/>
+                        </g>
+
+                        <!-- Rosa Derecha (Blush / Rosa Pastel) -->
+                        <g transform="translate(174, 108)">
+                            <circle r="26" fill="url(#roseBlush)"/>
+                            <path d="M-18 -6 C-20 -19, 20 -19, 18 -6 C21 8, 8 19, 0 19 C-10 19, -21 8, -18 -6 Z" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.85"/>
+                            <path d="M-9 -2 C-10 -10, 10 -10, 9 -2 C10 6, -10 6, -9 -2 Z" fill="none" stroke="#c95b76" stroke-width="1.4"/>
+                        </g>
+
+                        <!-- Peonía Superior Izquierda (Dorada/Crema) -->
+                        <g transform="translate(105, 68)">
+                            <circle r="22" fill="url(#peonyGold)"/>
+                            <path d="M-14 -4 C-15 -14, 15 -14, 14 -4 C16 6, 6 14, 0 14 C-7 14, -16 6, -14 -4 Z" fill="none" stroke="#fffdf5" stroke-width="1.4"/>
+                            <circle r="4" fill="#b87a19"/>
+                        </g>
+
+                        <!-- Peonía Superior Derecha (Dorada/Crema) -->
+                        <g transform="translate(155, 68)">
+                            <circle r="22" fill="url(#peonyGold)"/>
+                            <path d="M-14 -4 C-15 -14, 15 -14, 14 -4 C16 6, 6 14, 0 14 C-7 14, -16 6, -14 -4 Z" fill="none" stroke="#fffdf5" stroke-width="1.4"/>
+                            <circle r="4" fill="#b87a19"/>
+                        </g>
+
+                        <!-- Rosas Inferiores de relleno -->
+                        <g transform="translate(112, 134)">
+                            <circle r="20" fill="url(#roseCrimson)"/>
+                            <path d="M-11 -3 C-12 -11, 12 -11, 11 -3 C12 5, -12 5, -11 -3 Z" fill="none" stroke="#ff9eb5" stroke-width="1.3"/>
+                        </g>
+                        <g transform="translate(148, 134)">
+                            <circle r="20" fill="url(#roseCrimson)"/>
+                            <path d="M-11 -3 C-12 -11, 12 -11, 11 -3 C12 5, -12 5, -11 -3 Z" fill="none" stroke="#ff9eb5" stroke-width="1.3"/>
+                        </g>
+
+                        <!-- Lazito del ramo -->
+                        <path d="M112 182 Q130 192 148 182" stroke="#b81d43" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    </svg>
+                </div>
+
+                <!-- Carta colocada a un ladito del ramo con su botón -->
+                <div id="side-letter-wrapper">
+                    <div class="envelope-card">
+                        <!-- Solapa de sobre decorativa -->
+                        <div class="w-full flex items-center justify-between mb-1 px-1">
+                            <span class="text-[9px] uppercase tracking-widest text-[#8c6218] font-semibold">Para Ti</span>
+                            <span class="w-2 h-2 rounded-full bg-[#b81d43]"></span>
+                        </div>
+                        <div class="w-full h-[1px] bg-gradient-to-r from-transparent via-[#d4af37] to-transparent mb-1.5"></div>
+                        <p class="font-serif-elegant italic text-xs text-[#4a1c2b] leading-tight mb-2">
+                            Un mensaje especial...
+                        </p>
+                        <button id="btn-open-letter" type="button" class="w-full py-2 px-2.5 rounded-lg bg-gradient-to-r from-[#b81d43] to-[#8f1130] text-[#fff8ee] text-[11px] font-semibold tracking-wide uppercase shadow-md active:scale-95 transition-transform flex items-center justify-center gap-1">
+                            <span>Abrir Carta</span>
+                            <svg class="w-3.5 h-3.5 text-[#f9e29c]" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tapa de la caja + Moño superior -->
+                <div id="gift-lid-group">
+                    <!-- Moño/Lazo SVG -->
+                    <svg id="gift-bow" viewBox="0 0 180 100">
+                        <defs>
+                            <linearGradient id="bowGradLeft" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#e03c64"/>
+                                <stop offset="55%" stop-color="#b81d43"/>
+                                <stop offset="100%" stop-color="#7a0e29"/>
+                            </linearGradient>
+                            <linearGradient id="bowGradRight" x1="100%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="#e03c64"/>
+                                <stop offset="55%" stop-color="#b81d43"/>
+                                <stop offset="100%" stop-color="#7a0e29"/>
+                            </linearGradient>
+                        </defs>
+                        <!-- Cintas colgantes del moño -->
+                        <path id="bow-tail-left" d="M84 58 L52 94 L66 96 L88 64 Z" fill="url(#bowGradLeft)" stroke="#f9e29c" stroke-width="0.9"/>
+                        <path id="bow-tail-right" d="M96 58 L128 94 L114 96 L92 64 Z" fill="url(#bowGradRight)" stroke="#f9e29c" stroke-width="0.9"/>
+                        <!-- Lazos laterales -->
+                        <path id="bow-left-loop" d="M86 56 C48 16, 12 34, 24 62 C34 82, 72 68, 86 60 Z" fill="url(#bowGradLeft)" stroke="#f9e29c" stroke-width="1.1"/>
+                        <path id="bow-right-loop" d="M94 56 C132 16, 168 34, 156 62 C146 82, 108 68, 94 60 Z" fill="url(#bowGradRight)" stroke="#f9e29c" stroke-width="1.1"/>
+                        <!-- Nudo central -->
+                        <rect id="bow-knot" x="79" y="46" width="22" height="22" rx="6" fill="#9c1436" stroke="#f9e29c" stroke-width="1.3"/>
+                    </svg>
+
+                    <div class="gift-lid">
+                        <div id="ribbon-lid" class="ribbon-lid-center"></div>
+                    </div>
+                </div>
+
+                <!-- Base de la caja de regalo -->
+                <div id="gift-box-base">
+                    <div id="ribbon-v" class="ribbon-vertical-base"></div>
+                    <div id="ribbon-h" class="ribbon-horizontal-base"></div>
+                </div>
+            </div>
+
+            <!-- Sombra en el aire/suelo -->
+            <div id="gift-shadow"></div>
+
+            <!-- Indicador de acción -->
+            <div id="hint-banner">
+                <span id="hint-text" class="px-5 py-2 rounded-full bg-white/10 border border-[#f9e29c]/35 backdrop-blur-md text-xs sm:text-sm tracking-wider text-[#f9e29c] shadow-lg">
+                    Toca el regalo suavemente
+                </span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal de la Carta Abierta con Mensaje de Feliz Cumpleaños -->
+    <div id="letter-modal" role="dialog" aria-modal="true" aria-labelledby="letter-title">
+        <div class="parchment-sheet">
+            <div class="parchment-border-inner">
+                <!-- Ornamento superior -->
+                <div class="text-center mb-2">
+                    <span class="inline-block text-[#b81d43] text-lg">✦ ❦ ✦</span>
+                </div>
+
+                <h2 id="letter-title" class="font-script text-4xl sm:text-5xl text-center text-[#9e1436] mb-3 leading-tight">
+                    ¡Feliz Cumpleaños!
+                </h2>
+
+                <div class="w-24 h-[1.5px] mx-auto bg-gradient-to-r from-transparent via-[#d4af37] to-transparent mb-4"></div>
+
+                <div class="font-serif-elegant text-[18px] sm:text-[19px] leading-relaxed text-[#381622] space-y-3.5 text-center">
+                    <p class="italic font-semibold text-[#7a1630]">
+                        Hoy el mundo celebra el día en que llegaste para hacerlo más bonito.
+                    </p>
+                    <p>
+                        En este día tan especial quiero desearte que cada sueño que guardas en tu corazón florezca con fuerza, que nunca te falten motivos para sonreír y que la vida te regale momentos tan mágicos y luminosos como tú.
+                    </p>
+                    <p>
+                        Que este nuevo año de vida esté lleno de salud, amor sincero, alegría infinita y bendiciones en cada paso que des.
+                    </p>
+                    <p class="pt-2 font-semibold text-[#8c1937] text-xl">
+                        ¡Disfruta muchísimo tu día! 🎂✨
+                    </p>
+                </div>
+
+                <div class="mt-6 pt-3 border-t border-[#d4af37]/40 flex flex-col items-center gap-3">
+                    <span class="font-script text-2xl text-[#8c6218]">Con todo mi cariño</span>
+                    <button id="btn-close-letter" type="button" class="mt-1 px-7 py-2.5 rounded-full bg-gradient-to-r from-[#2e101e] to-[#4f1932] text-[#f9e29c] border border-[#d4af37]/60 text-xs uppercase tracking-widest font-medium shadow-md active:scale-95 transition-transform">
+                        Volver al ramo
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * MOTOR DE AUDIO MUSICAL POR ETAPAS (Web Audio API)
+         * Genera melodías cálidas tipo caja de música / arpa / celesta sin archivos externos.
+         */
+        class BirthdayMusicEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.isMuted = false;
+                this.loopTimer = null;
+                this.currentStage = 'none';
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioCtx();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.setValueAtTime(0.45, this.ctx.currentTime);
+                    this.masterGain.connect(this.ctx.destination);
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.init();
+                this.isMuted = !this.isMuted;
+                const now = this.ctx.currentTime;
+                this.masterGain.gain.cancelScheduledValues(now);
+                this.masterGain.gain.setTargetAtTime(this.isMuted ? 0 : 0.45, now, 0.08);
+                return this.isMuted;
+            }
+
+            stopLoop() {
+                if (this.loopTimer) {
+                    clearTimeout(this.loopTimer);
+                    this.loopTimer = null;
+                }
+            }
+
+            // Toca una nota estilo caja de música / celesta
+            playNote(freq, startTime, duration = 1.4, volume = 0.25, type = 'sine') {
+                if (!this.ctx || this.isMuted) return;
+
+                const osc = this.ctx.createOscillator();
+                const overtone = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                const overtoneGain = this.ctx.createGain();
+
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, startTime);
+
+                // Armónico cristalino suave (octava superior)
+                overtone.type = 'sine';
+                overtone.frequency.setValueAtTime(freq * 2, startTime);
+
+                gain.gain.setValueAtTime(0.0001, startTime);
+                gain.gain.linearRampToValueAtTime(volume, startTime + 0.035);
+                gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+                overtoneGain.gain.setValueAtTime(0.0001, startTime);
+                overtoneGain.gain.linearRampToValueAtTime(volume * 0.22, startTime + 0.02);
+                overtoneGain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration * 0.6);
+
+                osc.connect(gain);
+                overtone.connect(overtoneGain);
+                gain.connect(this.masterGain);
+                overtoneGain.connect(this.masterGain);
+
+                osc.start(startTime);
+                overtone.start(startTime);
+                osc.stop(startTime + duration + 0.05);
+                overtone.stop(startTime + duration + 0.05);
+            }
+
+            // ETAPA 1: Melodía ambiental mágica mientras el regalo aparece y flota
+            startFloatingMusic() {
+                this.init();
+                this.stopLoop();
+                this.currentStage = 'floating';
+
+                // Arpegios suaves en Fa Mayor 9 / Do Mayor 9 (calidez y misterio dulce)
+                const sequence = [
+                    { f: 349.23, d: 0.55 }, // F4
+                    { f: 440.00, d: 0.55 }, // A4
+                    { f: 523.25, d: 0.55 }, // C5
+                    { f: 659.25, d: 0.85 }, // E5
+                    { f: 587.33, d: 0.55 }, // D5
+                    { f: 523.25, d: 0.55 }, // C5
+                    { f: 440.00, d: 0.90 }, // A4
+
+                    { f: 293.66, d: 0.55 }, // D4
+                    { f: 349.23, d: 0.55 }, // F4
+                    { f: 440.00, d: 0.55 }, // A4
+                    { f: 523.25, d: 0.85 }, // C5
+                    { f: 493.88, d: 0.55 }, // B4
+                    { f: 392.00, d: 0.55 }, // G4
+                    { f: 329.63, d: 1.00 }  // E4
+                ];
+
+                const scheduleSequence = () => {
+                    if (this.currentStage !== 'floating') return;
+                    let t = this.ctx.currentTime + 0.05;
+                    let totalTime = 0;
+
+                    sequence.forEach(note => {
+                        this.playNote(note.f, t, 1.8, 0.18, 'sine');
+                        t += note.d;
+                        totalTime += note.d;
+                    });
+
+                    this.loopTimer = setTimeout(scheduleSequence, totalTime * 1000);
+                };
+
+                scheduleSequence();
+            }
+
+            // ETAPA 2: Desatado del listón y apertura lenta de la caja (Glissando mágico ascendente)
+            playUnwrapAndOpenSound() {
+                this.init();
+                this.stopLoop();
+                this.currentStage = 'opening';
+
+                const now = this.ctx.currentTime;
+                // Notas ascendentes lentas acompañando el desatado del listón (0s - 2.2s)
+                const untieNotes = [392.00, 440.00, 493.88, 523.25, 587.33, 659.25, 783.99];
+                untieNotes.forEach((freq, idx) => {
+                    this.playNote(freq, now + idx * 0.28, 1.6, 0.20, 'sine');
+                });
+
+                // Destello dorado al levantarse la tapa (2.2s - 4.4s)
+                const revealChord = [523.25, 659.25, 783.99, 987.77, 1046.50, 1318.51];
+                revealChord.forEach((freq, idx) => {
+                    this.playNote(freq, now + 2.1 + idx * 0.16, 2.6, 0.22, 'triangle');
+                });
+            }
+
+            // ETAPA 3: Melodía dulce mientras se admira el ramo y la carta cerrada
+            startBouquetAmbient() {
+                this.init();
+                this.stopLoop();
+                this.currentStage = 'bouquet';
+
+                const melody = [
+                    { f: 523.25, d: 0.6 }, // C5
+                    { f: 659.25, d: 0.6 }, // E5
+                    { f: 783.99, d: 0.8 }, // G5
+                    { f: 659.25, d: 0.6 }, // E5
+                    { f: 587.33, d: 0.6 }, // D5
+                    { f: 698.46, d: 0.6 }, // F5
+                    { f: 880.00, d: 0.9 }, // A5
+                    { f: 783.99, d: 1.1 }  // G5
+                ];
+
+                const playLoop = () => {
+                    if (this.currentStage !== 'bouquet') return;
+                    let t = this.ctx.currentTime + 0.05;
+                    let total = 0;
+                    melody.forEach(n => {
+                        this.playNote(n.f, t, 1.7, 0.17, 'sine');
+                        t += n.d;
+                        total += n.d;
+                    });
+                    this.loopTimer = setTimeout(playLoop, (total + 0.4) * 1000);
+                };
+
+                playLoop();
+            }
+
+            // ETAPA 4: Melodía completa de "Feliz Cumpleaños" al abrir la carta
+            startHappyBirthdaySong() {
+                this.init();
+                this.stopLoop();
+                this.currentStage = 'birthday';
+
+                // Notas en Sol Mayor (G4 = 392.00) - Caja de música emotiva
+                const song = [
+                    // Cum-ple-a-ños fe-liz
+                    { f: 392.00, d: 0.38 }, { f: 392.00, d: 0.22 },
+                    { f: 440.00, d: 0.60 }, { f: 392.00, d: 0.60 },
+                    { f: 523.25, d: 0.60 }, { f: 493.88, d: 1.10 },
+
+                    // Cum-ple-a-ños fe-liz
+                    { f: 392.00, d: 0.38 }, { f: 392.00, d: 0.22 },
+                    { f: 440.00, d: 0.60 }, { f: 392.00, d: 0.60 },
+                    { f: 587.33, d: 0.60 }, { f: 523.25, d: 1.10 },
+
+                    // Cum-ple-a-ños que-ri-do/a...
+                    { f: 392.00, d: 0.38 }, { f: 392.00, d: 0.22 },
+                    { f: 783.99, d: 0.60 }, { f: 659.25, d: 0.60 },
+                    { f: 523.25, d: 0.55 }, { f: 493.88, d: 0.55 },
+                    { f: 440.00, d: 1.15 },
+
+                    // Que los cum-plas fe-liz
+                    { f: 698.46, d: 0.38 }, { f: 698.46, d: 0.22 },
+                    { f: 659.25, d: 0.60 }, { f: 523.25, d: 0.60 },
+                    { f: 587.33, d: 0.65 }, { f: 523.25, d: 1.40 }
+                ];
+
+                const playSongLoop = () => {
+                    if (this.currentStage !== 'birthday') return;
+                    let t = this.ctx.currentTime + 0.08;
+                    let total = 0;
+
+                    song.forEach((n, i) => {
+                        // Acompañamiento suave de bajo en tiempos fuertes
+                        if (i === 2 || i === 8 || i === 14 || i === 21) {
+                            this.playNote(n.f / 2, t, 1.8, 0.14, 'sine');
+                        }
+                        this.playNote(n.f, t, Math.max(1.2, n.d * 1.8), 0.26, 'sine');
+                        t += n.d;
+                        total += n.d;
+                    });
+
+                    this.loopTimer = setTimeout(playSongLoop, (total + 1.2) * 1000);
+                };
+
+                playSongLoop();
+            }
+        }
+
+        /**
+         * SISTEMA DE PARTÍCULAS Y PÉTALOS EN CANVAS
+         */
+        const canvas = document.getElementById('particles-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let celebrationMode = false;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        class Particle {
+            constructor(isPetal = false) {
+                this.reset(isPetal, true);
+            }
+
+            reset(isPetal = false, randomY = false) {
+                this.isPetal = isPetal;
+                this.x = Math.random() * canvas.width;
+                this.y = randomY ? Math.random() * canvas.height : (isPetal ? -20 : canvas.height + 10);
+                this.size = isPetal ? (Math.random() * 6 + 5) : (Math.random() * 2.6 + 0.8);
+                this.speedY = isPetal ? (Math.random() * 1.3 + 0.7) : -(Math.random() * 0.45 + 0.15);
+                this.speedX = (Math.random() - 0.5) * 0.8;
+                this.angle = Math.random() * Math.PI * 2;
+                this.spin = (Math.random() - 0.5) * 0.04;
+                this.opacity = Math.random() * 0.65 + 0.2;
+                const colors = ['#f9e29c', '#ffd1dc', '#ff8fa3', '#d4af37'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+
+            update() {
+                this.y += this.speedY;
+                this.x += this.speedX + Math.sin(this.angle) * 0.35;
+                this.angle += this.spin;
+
+                if (!this.isPetal && this.y < -15) {
+                    this.reset(false, false);
+                } else if (this.isPetal && this.y > canvas.height + 20) {
+                    this.reset(celebrationMode, false);
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.angle);
+                ctx.globalAlpha = this.opacity;
+
+                if (this.isPetal) {
+                    ctx.fillStyle = this.color;
+                    ctx.beginPath();
+                    ctx.ellipse(0, 0, this.size, this.size * 0.55, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, this.size * 2.2);
+                    grad.addColorStop(0, '#fff9e6');
+                    grad.addColorStop(0.5, 'rgba(249, 226, 156, 0.45)');
+                    grad.addColorStop(1, 'rgba(249, 226, 156, 0)');
+                    ctx.fillStyle = grad;
+                    ctx.beginPath();
+                    ctx.arc(0, 0, this.size * 2.2, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 42; i++) {
+                particles.push(new Particle(false));
+            }
+        }
+
+        function triggerPetalsBurst() {
+            celebrationMode = true;
+            for (let i = 0; i < 36; i++) {
+                const p = new Particle(true);
+                p.y = Math.random() * (canvas.height * 0.4) - 40;
+                particles.push(p);
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateParticles);
+        }
+
+        /**
+         * LÓGICA PRINCIPAL DE INTERACCIÓN Y SECUENCIA
+         */
+        const music = new BirthdayMusicEngine();
+
+        const startOverlay = document.getElementById('start-overlay');
+        const btnStart = document.getElementById('btn-start');
+        const audioToggle = document.getElementById('audio-toggle');
+        const iconSoundOn = document.getElementById('icon-sound-on');
+        const iconSoundOff = document.getElementById('icon-sound-off');
+
+        const giftEntrance = document.getElementById('gift-entrance');
+        const topCaption = document.getElementById('top-caption');
+        const giftFloater = document.getElementById('gift-floater');
+        const giftShadow = document.getElementById('gift-shadow');
+        const hintBanner = document.getElementById('hint-banner');
+        const hintText = document.getElementById('hint-text');
+
+        const giftBow = document.getElementById('gift-bow');
+        const ribbonV = document.getElementById('ribbon-v');
+        const ribbonH = document.getElementById('ribbon-h');
+        const ribbonLid = document.getElementById('ribbon-lid');
+        const giftLidGroup = document.getElementById('gift-lid-group');
+        const giftBoxInterior = document.getElementById('gift-box-interior');
+        const innerGlow = document.getElementById('inner-glow');
+        const bouquetContainer = document.getElementById('bouquet-container');
+        const sideLetterWrapper = document.getElementById('side-letter-wrapper');
+
+        const btnOpenLetter = document.getElementById('btn-open-letter');
+        const letterModal = document.getElementById('letter-modal');
+        const btnCloseLetter = document.getElementById('btn-close-letter');
+
+        let state = 'waiting_start'; // waiting_start | appearing | floating | opening | opened
+
+        // 1. Iniciar experiencia tras toque del usuario
+        btnStart.addEventListener('click', () => {
+            if (state !== 'waiting_start') return;
+            state = 'appearing';
+
+            music.startFloatingMusic();
+            startOverlay.classList.add('hidden-overlay');
+
+            // Aparición muy suave y lenta del regalo
+            setTimeout(() => {
+                giftEntrance.classList.add('appeared');
+                giftShadow.classList.add('visible');
+                topCaption.classList.remove('opacity-0');
+            }, 350);
+
+            // Comienza a flotar suavemente tras aparecer
+            setTimeout(() => {
+                giftFloater.classList.add('floating');
+                hintBanner.classList.add('visible');
+                state = 'floating';
+            }, 2600);
+        });
+
+        // Control de silencio / sonido
+        audioToggle.addEventListener('click', () => {
+            const muted = music.toggleMute();
+            iconSoundOn.classList.toggle('hidden', muted);
+            iconSoundOff.classList.toggle('hidden', !muted);
+        });
+
+        // 2. Tocar el regalo -> Desatar listón poco a poco -> Abrir lentamente -> Ramo y Carta
+        function handleGiftTap() {
+            if (state !== 'floating') return;
+            state = 'opening';
+
+            // Ocultar mensaje de toque
+            hintBanner.classList.remove('visible');
+            music.playUnwrapAndOpenSound();
+
+            // Paso A: Desatar el moño y deslizar listones lentamente (0ms)
+            giftBow.classList.add('untying');
+            ribbonLid.classList.add('untied');
+            setTimeout(() => {
+                ribbonV.classList.add('untied');
+                ribbonH.classList.add('untied');
+            }, 450);
+
+            // Paso B: Levantar y abrir la tapa lentamente (1600ms)
+            setTimeout(() => {
+                giftLidGroup.classList.add('lid-opening');
+                giftBoxInterior.classList.add('visible');
+                innerGlow.classList.add('active');
+            }, 1600);
+
+            // Apartar tapa suavemente para dar protagonismo al interior (2800ms)
+            setTimeout(() => {
+                giftLidGroup.classList.add('lid-opened-away');
+            }, 2850);
+
+            // Paso C: Emerger el gran ramo de flores y la carta a un ladito (2500ms)
+            setTimeout(() => {
+                giftFloater.classList.remove('floating');
+                giftFloater.classList.add('opened-state');
+                bouquetContainer.classList.add('emerged');
+            }, 2400);
+
+            setTimeout(() => {
+                sideLetterWrapper.classList.add('emerged');
+                hintText.textContent = 'Toca "Abrir Carta" para leer tu dedicatoria';
+                hintBanner.classList.add('visible');
+                state = 'opened';
+                music.startBouquetAmbient();
+            }, 3600);
+        }
+
+        giftFloater.addEventListener('click', handleGiftTap);
+
+        // 3. Abrir la carta y reproducir melodía de Feliz Cumpleaños
+        btnOpenLetter.addEventListener('click', (e) => {
+            e.stopPropagation();
+            letterModal.classList.add('open');
+            music.startHappyBirthdaySong();
+            triggerPetalsBurst();
+        });
+
+        // 4. Cerrar carta para volver a admirar el ramo
+        btnCloseLetter.addEventListener('click', () => {
+            letterModal.classList.remove('open');
+            music.startBouquetAmbient();
+        });
+
+        // Iniciar partículas al cargar la página
+        window.onload = function () {
+            initParticles();
+            animateParticles();
+        };
+    </script>
+</body>
+</html>
